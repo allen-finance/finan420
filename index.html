@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FINAN 420 Interactives</title>
+<style>
+/* VOICE: classroom lab, newspaper-graphics plain
+   IDEA: a course handout index that opens each working tool
+   PICTURE: the tool itself, full width, once chosen
+   COLOUR and TYPE: white, ink #111, one red #E3120B; Arial Black titles, Arial body (matches the slides)
+   LAYOUT: thin top bar with every tool; home lists tools by chapter */
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#111;font:16px/1.5 Arial,Helvetica,sans-serif;overflow-x:clip}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:8px max(2vw,12px);border-bottom:2px solid #111;font-size:14px}
+.bar a{color:#111;text-decoration:none;padding:4px 2px;border-bottom:2px solid transparent;white-space:nowrap}
+.bar a:hover,.bar a.on{border-bottom-color:#E3120B}
+.bar .home{font:900 15px 'Arial Black',Arial,sans-serif;margin-right:8px}
+.bar .ch{color:#6b6b6b;font-weight:bold;margin-left:8px}
+iframe{display:block;width:100%;height:calc(100vh - 46px);border:0}
+.homev{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+h1{font:900 clamp(28px,4vw,44px)/1.08 'Arial Black',Arial,sans-serif;margin:0 0 8px;text-wrap:balance}
+.lead{color:#444;font-size:17px;max-width:70ch;margin:0 0 26px}
+h2{font:900 18px 'Arial Black',Arial,sans-serif;border-bottom:1.5px solid #111;padding-bottom:5px;margin:26px 0 4px}
+.list a{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:4px 24px;padding:13px 0;border-bottom:1px solid #d0d0d0;color:#111;text-decoration:none}
+.list a:hover b{color:#E3120B}
+.list b{font-size:17px}
+.list span{color:#444}
+.note{margin-top:26px;font-size:14px;color:#6b6b6b}
+@media(max-width:600px){.list a{grid-template-columns:1fr}.bar{font-size:13px}}
+</style></head><body>
+<nav class="bar" id="bar"></nav>
+<div id="view"></div>
+<script>
+{
+const T = [
+  ['17', 'ch17-nav', 'ch17-1-nav', 'NAV at 4:00 PM', 'Price a mutual fund: move stock prices and the day\'s orders and see what changes NAV.'],
+  ['17', 'ch17-fees', 'ch17-2-fees', 'Fee drag', 'Two funds, same return, different fees: watch the gap compound over 30 to 50 years.'],
+  ['17', 'ch17-etf', 'ch17-3-etf', 'ETF arbitrage', 'Push an ETF away from its NAV and watch authorized participants create and redeem shares.'],
+  ['17', 'ch17-hedgefund', 'ch17-4-hedgefund', '2-and-20', 'Who gets paid in a $100 million hedge fund: management fees, performance fees, the high water mark.'],
+  ['17', 'ch17-performance', 'ch17-5-performance', 'Sharpe and alpha', 'Skill or just more risk? Two funds on the security market line and the capital market line.'],
+  ['18', 'ch18-db', 'ch18-1-db', 'Valuing a pension promise', 'The same benefit is worth very different amounts at different discount rates.'],
+  ['18', 'ch18-risk', 'ch18-2-risk', 'DB vs. DC risk', '1,000 simulated careers: a guaranteed pension against a 401(k) that depends on markets.'],
+  ['18', 'ch18-401k', 'ch18-3-401k', '401(k) match and vesting', 'Take the match, start early, and see what you forfeit if you leave before you vest.'],
+  ['18', 'ch18-roth', 'ch18-4-roth', 'Traditional vs. Roth', 'Pay the tax now or later: only the two tax rates decide the winner.'],
+];
+const CH = {'17': 'Ch. 17 Investment companies', '18': 'Ch. 18 Pension funds'};
+const bar = document.getElementById('bar'), view = document.getElementById('view');
+let h = '<a class="home" href="#">FINAN 420 Interactives</a>', last = '';
+for (const t of T) { if (t[0] !== last) { h += `<span class="ch">Ch. ${t[0]}</span>`; last = t[0]; } h += `<a href="#${t[1]}" data-k="${t[1]}">${t[3]}</a>`; }
+bar.innerHTML = h;
+function home() {
+  let s = '<div class="homev"><h1>FINAN 420 interactive tools</h1><p class="lead">Working models of the ideas in the lecture slides. Pick one, change the inputs and the presets, and watch what happens. Nothing you enter leaves your browser.</p>';
+  last = '';
+  for (const t of T) {
+    if (t[0] !== last) { s += (last ? '</div>' : '') + `<h2>${CH[t[0]]}</h2><div class="list">`; last = t[0]; }
+    s += `<a href="${t[2]}.html"><b>${t[3]}</b><span>${t[4]}</span></a>`;
+  }
+  s += '</div><p class="note">Boise State University, FINAN 420 Financial Institutions and Markets. Illustrative models for teaching; the numbers in the presets match the worked examples in the slides.</p></div>';
+  return s;
+}
+function route() {
+  const k = location.hash.slice(1), t = T.find(x => x[1] === k);
+  for (const a of bar.querySelectorAll('a[data-k]')) a.classList.toggle('on', a.dataset.k === k);
+  if (t) { view.innerHTML = `<iframe title="${t[3]}" src="${t[2]}.html"></iframe>`; document.title = 'FINAN 420 · ' + t[3]; }
+  else { view.innerHTML = home(); document.title = 'FINAN 420 Interactives'; }
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+route();
+}
+</script>
+</body></html>
