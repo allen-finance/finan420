@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Financial Press Article Randomizer</title>
+<style>
+  :root {
+    --navy: #041e42; --blue: #185fa5; --orange: #d85a30; --green: #3b6d11;
+    --red: #a32d2d; --gold: #c99a2e; --ink: #1a1a1a; --muted: #5f5e5a;
+    --line: #d8d6cf; --bg-card: #fafaf8;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink);
+    background: #fff; max-width: 1080px; margin: 0 auto; padding: 28px 24px 60px; line-height: 1.5; }
+  h1 { font-size: 22px; margin: 0 0 4px; color: var(--navy); }
+  h2 { font-size: 17px; margin: 0 0 10px; color: var(--navy); border-bottom: 2px solid var(--line); padding-bottom: 6px; }
+  h3 { font-size: 14px; margin: 16px 0 8px; color: var(--navy); }
+  .subtitle { color: var(--muted); font-size: 14px; margin: 0 0 20px; }
+  .card { background: var(--bg-card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin-bottom: 18px; }
+  .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; margin-bottom: 14px; }
+  .field { display: flex; flex-direction: column; gap: 4px; min-width: 120px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .3px; }
+  .hint { font-size: 11px; color: var(--muted); }
+  select, input[type=number], input[type=text], input[type=date] { font-size: 14px; padding: 7px 9px; border: 1px solid #b9b8b2; border-radius: 6px; background: #fff; }
+  textarea { width: 100%; min-height: 180px; font: 13px/1.4 Consolas, monospace; padding: 8px; border: 1px solid #b9b8b2; border-radius: 6px; }
+  .btn { font-size: 13px; font-weight: 600; padding: 9px 14px; border-radius: 6px; border: 1px solid var(--blue); background: var(--blue); color: #fff; cursor: pointer; }
+  .btn:hover { background: #144d87; }
+  .btn:disabled { background: #b9b8b2; border-color: #b9b8b2; cursor: not-allowed; }
+  .btn.secondary { background: #fff; color: var(--blue); }
+  .btn.secondary:hover { background: #e6f1fb; }
+  .btn.secondary:disabled { color: #b9b8b2; background: #fff; }
+  .btn.orange { background: var(--orange); border-color: var(--orange); }
+  .btn.green { background: var(--green); border-color: var(--green); }
+  .btn.red { background: #fff; color: var(--red); border-color: var(--red); }
+  .btn.small { padding: 4px 9px; font-size: 11px; }
+  .save-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 8px;
+    background: #eef5e8; border: 1px solid #c5dbb3; margin-bottom: 18px; font-size: 13px; }
+  .save-bar.dirty { background: #fdf1e9; border-color: #f0c3a8; }
+  .save-bar .msg { flex: 1; min-width: 220px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .stat { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .stat .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .3px; }
+  .stat .value { font-size: 22px; font-weight: 700; color: var(--navy); }
+  .wheel-wrap { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .wheel-outer { position: relative; width: 380px; height: 380px; }
+  .wheel-pointer { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); width: 0; height: 0;
+    border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 26px solid var(--navy); z-index: 2; }
+  #wheelCanvas { transition: transform 4s cubic-bezier(.17,.67,.21,1); }
+  .winner-panel { flex: 1; min-width: 240px; }
+  .winner-name { font-size: 24px; font-weight: 700; color: var(--orange); min-height: 34px; }
+  .pending-list { list-style: none; padding: 0; margin: 0; }
+  .pending-list li { padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 6px; background: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: .3px; }
+  tr.ineligible td { color: #9a9890; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+  .pill.zero { background: #e6f1fb; color: var(--blue); }
+  .pill.part { background: #fbf3df; color: #8a6a14; }
+  .pill.done { background: #e9f2e1; color: var(--green); }
+  .note { font-size: 12px; color: var(--muted); }
+  .hidden { display: none; }
+  footer { margin-top: 30px; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<h1>Financial press article randomizer</h1>
+<p class="subtitle">Spin to pick today's presenters, undo a spin if someone is absent, then confirm to record who presented and when.</p>
+
+<div class="save-bar" id="saveBar">
+  <span class="msg" id="saveBarMsg"></span>
+  <button class="btn green" id="saveFileBtn">Save record file</button>
+  <button class="btn secondary" id="openFileBtn">Open record file</button>
+  <input type="file" id="openFileInput" accept=".json,application/json" class="hidden">
+</div>
+
+<div class="card">
+  <h2>Class</h2>
+  <div class="row">
+    <div class="field">
+      <label for="classSelect">Class record</label>
+      <select id="classSelect" style="min-width:240px;"></select>
+    </div>
+    <button class="btn secondary" id="newClassBtn">New class</button>
+    <button class="btn secondary" id="renameClassBtn">Rename</button>
+    <button class="btn red" id="deleteClassBtn">Remove from this browser</button>
+  </div>
+  <p class="note" id="privacyNote">Student names stay in this browser and in the record file you save. Nothing is sent anywhere.</p>
+</div>
+
+<div class="card" id="setupCard">
+  <h2>Roster and settings</h2>
+  <div class="row">
+    <div class="field">
+      <label for="todayDate">Today's date</label>
+      <input type="date" id="todayDate">
+    </div>
+    <div class="field">
+      <label for="minPresenters">Presenters per class</label>
+      <input type="number" id="minPresenters" min="1" max="15" style="width:70px;">
+      <span class="hint">min</span>
+    </div>
+    <div class="field">
+      <label for="maxPresenters" style="visibility:hidden;">max</label>
+      <input type="number" id="maxPresenters" min="1" max="15" style="width:70px;">
+      <span class="hint">max</span>
+    </div>
+    <div class="field">
+      <label for="target">Presentations per student</label>
+      <input type="number" id="target" min="1" max="10" style="width:70px;">
+      <span class="hint">off the wheel once reached</span>
+    </div>
+    <div class="field">
+      <label for="reducedWeight">Odds after presenting</label>
+      <input type="number" id="reducedWeight" min="0.05" max="1" step="0.05" style="width:90px;">
+      <span class="hint">1 = same odds as someone new</span>
+    </div>
+  </div>
+  <div class="row" style="margin-bottom:0;">
+    <button class="btn secondary" id="editRosterBtn">Edit roster</button>
+    <button class="btn secondary" id="canvasBtn">Load roster from Canvas CSV</button>
+    <input type="file" id="canvasFile" accept=".csv,text/csv" class="hidden">
+  </div>
+  <div id="rosterEditor" class="hidden" style="margin-top:12px;">
+    <p class="note" style="margin-top:0;">One student per line. Students already on the roster keep their record; removed students drop off the wheel and the table but stay in the session log.</p>
+    <textarea id="rosterTextarea" placeholder="First Last&#10;First Last"></textarea>
+    <button class="btn small" id="applyRosterBtn" style="margin-top:8px;">Apply roster</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Spin for today's presenters</h2>
+  <div class="wheel-wrap">
+    <div class="wheel-outer">
+      <div class="wheel-pointer"></div>
+      <canvas id="wheelCanvas" width="380" height="380"></canvas>
+    </div>
+    <div class="winner-panel">
+      <div class="stat" style="margin-bottom:10px;">
+        <div class="label">Last spin</div>
+        <div class="winner-name" id="winnerName">-</div>
+      </div>
+      <button class="btn orange" id="spinBtn" style="width:100%;margin-bottom:8px;">Spin the wheel</button>
+      <button class="btn secondary" id="undoBtn" style="width:100%;margin-bottom:8px;">Undo last spin (absent)</button>
+      <button class="btn green" id="confirmBtn" style="width:100%;">Confirm today's presenters</button>
+      <h3>Today's presenters</h3>
+      <ul class="pending-list" id="pendingList"></ul>
+      <p class="note" id="poolNote"></p>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Record a presentation by hand</h2>
+  <p class="note" style="margin-top:0;">For a student who presented outside the wheel or a missed entry. It goes in the session log and can be undone there.</p>
+  <div class="row" style="margin-bottom:0;">
+    <div class="field">
+      <label for="manualStudent">Student</label>
+      <select id="manualStudent" style="min-width:220px;"></select>
+    </div>
+    <div class="field">
+      <label for="manualDate">Date</label>
+      <input type="date" id="manualDate">
+    </div>
+    <button class="btn green" id="manualBtn">Record presentation</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Presentation record</h2>
+  <div class="stat-grid" id="summaryStats"></div>
+  <div style="margin-top:12px;overflow-x:auto;">
+    <table>
+      <thead><tr><th>#</th><th>Student</th><th>Presentations</th><th>Dates</th></tr></thead>
+      <tbody id="rosterBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Session log</h2>
+  <div style="overflow-x:auto;">
+    <table>
+      <thead><tr><th>Date</th><th>Presenters</th><th></th></tr></thead>
+      <tbody id="logBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<footer>Weighted random selection for financial press article presentations, tracked across the semester.</footer>
+
+<script>
+"use strict";
+/* All data lives in this browser (localStorage) and in record files the instructor saves.
+   This page holds no student data and makes no network requests. */
+
+const STORE_KEY = "press_article_randomizer_v2";
+const DEFAULT_SETTINGS = { min: 3, max: 5, target: 2, reducedWeight: 0.3 };
+const PALETTE = ["#185fa5","#d85a30","#3b6d11","#c99a2e","#5b3a8e","#a32d2d","#0e7c86","#8a5a2b"];
+const $ = id => document.getElementById(id);
+
+function todayIso() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function newClass(name) {
+  return { name: name, settings: Object.assign({}, DEFAULT_SETTINGS), roster: [], sessionLog: [], savedToFileAt: null, changedAt: null };
+}
+
+/* ---------- Store: { current, classes: { id: classRecord } } ---------- */
+let store = loadStore();
+let pending = [];
+let fileHandle = null;   // record file opened or saved in this visit (Chrome/Edge)
+let spinning = false, rotation = 0, segments = [], wheelPool = [];
+
+function loadStore() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (s && s.classes && Object.keys(s.classes).length) return s;
+  } catch (e) {}
+  return { current: "c1", classes: { c1: newClass("My class") } };
+}
+function persist() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {}
+}
+function cls() { return store.classes[store.current]; }
+function changed() {
+  cls().changedAt = new Date().toISOString();
+  persist();
+  refreshAll();
+}
+
+/* ---------- Class picker ---------- */
+function renderClassSelect() {
+  $("classSelect").innerHTML = Object.entries(store.classes)
+    .map(([id, c]) => '<option value="' + id + '">' + esc(c.name) + "</option>").join("");
+  $("classSelect").value = store.current;
+}
+$("classSelect").addEventListener("change", e => {
+  store.current = e.target.value; pending = []; fileHandle = null; persist(); refreshAll();
+});
+$("newClassBtn").addEventListener("click", () => {
+  const name = prompt("Name for the new class record (e.g. FINAN 420 Spring 2027):");
+  if (!name || !name.trim()) return;
+  const id = "c" + Date.now();
+  store.classes[id] = newClass(name.trim());
+  store.current = id; pending = []; fileHandle = null;
+  persist(); refreshAll();
+  $("rosterEditor").classList.remove("hidden");
+  $("rosterTextarea").value = "";
+});
+$("renameClassBtn").addEventListener("click", () => {
+  const name = prompt("New name:", cls().name);
+  if (!name || !name.trim()) return;
+  cls().name = name.trim(); changed();
+});
+$("deleteClassBtn").addEventListener("click", () => {
+  const c = cls();
+  const unsaved = c.changedAt && (!c.savedToFileAt || c.changedAt > c.savedToFileAt);
+  if (!confirm('Remove "' + c.name + '" from this browser?' + (unsaved ? "\n\nIt has changes that are not in a record file yet." : "\n\nYour record file is not touched."))) return;
+  delete store.classes[store.current];
+  if (!Object.keys(store.classes).length) store.classes.c1 = newClass("My class");
+  store.current = Object.keys(store.classes)[0];
+  pending = []; fileHandle = null; persist(); refreshAll();
+});
+
+/* ---------- Settings ---------- */
+function readSettings() {
+  const s = cls().settings;
+  const num = (id, def, lo, hi) => { const v = parseFloat($(id).value); return isNaN(v) ? def : Math.max(lo, Math.min(hi, v)); };
+  s.min = Math.round(num("minPresenters", 3, 1, 15));
+  s.max = Math.max(s.min, Math.round(num("maxPresenters", 5, 1, 15)));
+  s.target = Math.round(num("target", 2, 1, 10));
+  s.reducedWeight = num("reducedWeight", 0.3, 0.05, 1);
+}
+function renderSettings() {
+  const s = cls().settings;
+  $("minPresenters").value = s.min; $("maxPresenters").value = s.max;
+  $("target").value = s.target; $("reducedWeight").value = s.reducedWeight;
+}
+["minPresenters", "maxPresenters", "target", "reducedWeight"].forEach(id =>
+  $(id).addEventListener("change", () => { readSettings(); changed(); }));
+
+/* ---------- Roster ---------- */
+function setRoster(names) {
+  const seen = new Set();
+  names = names.map(n => n.trim().replace(/\s+/g, " ")).filter(n => n && !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase()));
+  if (!names.length) { alert("No student names found."); return false; }
+  const old = {};
+  cls().roster.forEach(r => { old[r.name.toLowerCase()] = r; });
+  cls().roster = names.map(n => old[n.toLowerCase()] || { name: n, presentations: 0, dates: [] });
+  pending = [];
+  changed();
+  return true;
+}
+$("editRosterBtn").addEventListener("click", () => {
+  const ed = $("rosterEditor");
+  if (ed.classList.contains("hidden")) $("rosterTextarea").value = cls().roster.map(r => r.name).join("\n");
+  ed.classList.toggle("hidden");
+});
+$("applyRosterBtn").addEventListener("click", () => {
+  if (setRoster($("rosterTextarea").value.split("\n"))) $("rosterEditor").classList.add("hidden");
+});
+
+/* Canvas gradebook export: first column "Student" holds "Last, First".
+   Skips the "Points Possible" row and Canvas's "Student, Test" account. */
+function parseCsv(text) {
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+    else f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+$("canvasBtn").addEventListener("click", () => $("canvasFile").click());
+$("canvasFile").addEventListener("change", e => {
+  const file = e.target.files[0]; e.target.value = "";
+  if (!file) return;
+  file.text().then(text => {
+    const rows = parseCsv(text.replace(/^﻿/, ""));
+    const header = (rows[0] || []).map(h => h.trim().toLowerCase());
+    let col = header.indexOf("student");
+    if (col < 0) col = header.indexOf("name");
+    if (col < 0) { alert('Could not find a "Student" column. Export the gradebook from Canvas (Grades > Export > CSV).'); return; }
+    const names = rows.slice(1).map(r => (r[col] || "").trim())
+      .filter(n => n && !/points possible/i.test(n) && !/^student,\s*test$/i.test(n) && !/^test student$/i.test(n))
+      .map(n => n.includes(",") ? n.split(",").slice(1).join(",").trim() + " " + n.split(",")[0].trim() : n);
+    if (cls().roster.length && !confirm("Replace the roster with " + names.length + " students from " + file.name + "? Students already on the roster keep their record.")) return;
+    if (setRoster(names)) alert("Loaded " + cls().roster.length + " students.");
+  });
+});
+
+/* ---------- Record file (JSON) ---------- */
+function recordPayload() {
+  const c = cls();
+  return { app: "press-article-randomizer", version: 2, name: c.name, settings: c.settings,
+    roster: c.roster, sessionLog: c.sessionLog, savedAt: new Date().toISOString() };
+}
+function fileName() {
+  return cls().name.replace(/[^A-Za-z0-9 _-]+/g, "").trim().replace(/\s+/g, " ") + " article record.json";
+}
+async function saveRecord() {
+  const text = JSON.stringify(recordPayload(), null, 2);
+  try {
+    if ("showSaveFilePicker" in window) {
+      if (!fileHandle) fileHandle = await window.showSaveFilePicker({
+        suggestedName: fileName(), types: [{ description: "Record file", accept: { "application/json": [".json"] } }] });
+      const w = await fileHandle.createWritable(); await w.write(text); await w.close();
+    } else {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+      a.download = fileName(); document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+    cls().savedToFileAt = new Date().toISOString();
+    persist(); updateSaveBar();
+  } catch (err) {
+    if (err && err.name === "AbortError") return;
+    fileHandle = null;
+    alert("Could not save the record file: " + (err && err.message ? err.message : err));
+  }
+}
+function loadRecord(payload, handle) {
+  if (!payload || !Array.isArray(payload.roster)) throw new Error("this is not a randomizer record file");
+  /* Old FA 2026 backups have only roster and sessionLog. */
+  const name = payload.name || prompt("Name for this class record:", "FINAN 420") || "Imported class";
+  let id = Object.keys(store.classes).find(k => store.classes[k].name === name);
+  if (id) {
+    const c = store.classes[id];
+    const localNewer = c.changedAt && payload.savedAt && c.changedAt > payload.savedAt;
+    if (localNewer && !confirm('This browser has newer changes to "' + name + '" than the file. Replace them with the file?')) return;
+  } else {
+    id = "c" + Date.now();
+  }
+  store.classes[id] = {
+    name: name,
+    settings: Object.assign({}, DEFAULT_SETTINGS, payload.settings || {}),
+    roster: payload.roster.map(r => ({ name: r.name, presentations: r.presentations || 0, dates: r.dates || [] })),
+    sessionLog: payload.sessionLog || [],
+    savedToFileAt: new Date().toISOString(),
+    changedAt: payload.savedAt || null
+  };
+  store.current = id; pending = []; fileHandle = handle || null;
+  persist(); refreshAll();
+}
+$("saveFileBtn").addEventListener("click", saveRecord);
+$("openFileBtn").addEventListener("click", async () => {
+  if ("showOpenFilePicker" in window) {
+    try {
+      const [h] = await window.showOpenFilePicker({ types: [{ description: "Record file", accept: { "application/json": [".json"] } }] });
+      loadRecord(JSON.parse(await (await h.getFile()).text()), h);
+    } catch (err) { if (!err || err.name !== "AbortError") alert("Could not open that file: " + err.message); }
+  } else {
+    $("openFileInput").click();
+  }
+});
+$("openFileInput").addEventListener("change", e => {
+  const file = e.target.files[0]; e.target.value = "";
+  if (!file) return;
+  file.text().then(t => { try { loadRecord(JSON.parse(t)); } catch (err) { alert("Could not open that file: " + err.message); } });
+});
+function updateSaveBar() {
+  const c = cls();
+  const unsaved = c.changedAt && (!c.savedToFileAt || c.changedAt > c.savedToFileAt);
+  $("saveBar").classList.toggle("dirty", !!unsaved);
+  $("saveBarMsg").textContent = !c.roster.length
+    ? "Start by opening a record file, or add a roster below."
+    : unsaved
+      ? "Saved in this browser only. Click Save record file to keep a copy in your course folder."
+      : "Everything is saved in your record file" + (fileHandle ? " (" + fileHandle.name + ")." : ".");
+}
+window.addEventListener("beforeunload", e => {
+  const c = cls();
+  if (c.changedAt && (!c.savedToFileAt || c.changedAt > c.savedToFileAt)) { e.preventDefault(); e.returnValue = ""; }
+});
+
+/* ---------- Weighting ---------- */
+function weightFor(n) {
+  const s = cls().settings;
+  if (n >= s.target) return 0;
+  return n === 0 ? 1 : s.reducedWeight;
+}
+function eligiblePool() {
+  const p = new Set(pending);
+  return cls().roster.filter(r => !p.has(r.name) && weightFor(r.presentations) > 0)
+    .map(r => ({ name: r.name, weight: weightFor(r.presentations) }));
+}
+function pickWeighted(pool) {
+  const total = pool.reduce((s, p) => s + p.weight, 0);
+  let r = Math.random() * total;
+  for (const p of pool) { if (r < p.weight) return p.name; r -= p.weight; }
+  return pool[pool.length - 1].name;
+}
+
+/* ---------- Wheel ---------- */
+const canvas = $("wheelCanvas"), ctx = canvas.getContext("2d");
+const CENTER = 190, RADIUS = 186;
+function drawWheel(pool) {
+  ctx.clearRect(0, 0, 380, 380);
+  if (!pool.length) {
+    ctx.fillStyle = "#f0efe9"; ctx.beginPath(); ctx.arc(CENTER, CENTER, RADIUS, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#8a8880"; ctx.font = "16px -apple-system, Segoe UI, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(cls().roster.length ? "No eligible students" : "Add a roster to start", CENTER, CENTER);
+    segments = []; return;
+  }
+  const total = pool.reduce((s, p) => s + p.weight, 0);
+  let acc = 0;
+  segments = pool.map((p, i) => {
+    const span = p.weight / total * 360;
+    const seg = { name: p.name, start: acc, end: acc + span, color: PALETTE[i % PALETTE.length] };
+    acc += span; return seg;
+  });
+  if (segments.length > 1 && segments[0].color === segments[segments.length - 1].color) segments[segments.length - 1].color = PALETTE[2];
+  segments.forEach(seg => {
+    ctx.beginPath(); ctx.moveTo(CENTER, CENTER);
+    ctx.arc(CENTER, CENTER, RADIUS, (seg.start - 90) * Math.PI / 180, (seg.end - 90) * Math.PI / 180);
+    ctx.closePath(); ctx.fillStyle = seg.color; ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.save(); ctx.translate(CENTER, CENTER);
+    ctx.rotate(((seg.start + seg.end) / 2 - 90) * Math.PI / 180);
+    ctx.textAlign = "right"; ctx.fillStyle = "#fff";
+    ctx.font = "bold " + (pool.length > 30 ? 10 : 13) + "px -apple-system, Segoe UI, sans-serif";
+    ctx.fillText(seg.name.length > 16 ? seg.name.split(" ")[0] : seg.name, RADIUS - 14, 5);
+    ctx.restore();
+  });
+  ctx.beginPath(); ctx.arc(CENTER, CENTER, 22, 0, Math.PI * 2); ctx.fillStyle = "#041e42"; ctx.fill();
+}
+let holdWheel = false;  // keep the winner under the pointer until the next spin
+function releaseWheel() {  // back at rest, redrawn without the last winner
+  holdWheel = false;
+  canvas.style.transition = "none"; canvas.style.transform = "rotate(0deg)"; rotation = 0;
+  drawWheel(eligiblePool()); void canvas.offsetWidth; canvas.style.transition = "";
+}
+function refreshWheel() {
+  const s = cls().settings;
+  wheelPool = eligiblePool();
+  if (!holdWheel) drawWheel(wheelPool);
+  $("spinBtn").disabled = spinning || !wheelPool.length || pending.length >= s.max;
+  $("confirmBtn").disabled = spinning || !pending.length || pending.length > s.max;
+  $("undoBtn").disabled = spinning || !pending.length;
+  $("poolNote").textContent = (!wheelPool.length && pending.length < s.min && cls().roster.length)
+    ? "No eligible students left on the wheel."
+    : pending.length + " selected (aim for " + s.min + " to " + s.max + ").";
+}
+$("spinBtn").addEventListener("click", () => {
+  if (spinning || !wheelPool.length) return;
+  if (holdWheel) releaseWheel();
+  const winner = pickWeighted(wheelPool);
+  const seg = segments.find(s => s.name === winner);
+  const half = (seg.end - seg.start) / 2;
+  const target = (seg.start + seg.end) / 2 + (Math.random() - 0.5) * half * 1.2;
+  const residue = ((-target) % 360 + 360) % 360;
+  let next = (rotation - (rotation % 360)) + 360 * (5 + Math.floor(Math.random() * 3)) + residue;
+  while (next <= rotation) next += 360;
+  spinning = true; refreshWheel();
+  canvas.style.transform = "rotate(" + next + "deg)"; rotation = next;
+  setTimeout(() => {
+    spinning = false; holdWheel = true; pending.push(winner);
+    $("winnerName").textContent = winner;
+    renderPending(); refreshWheel();
+  }, 4100);
+});
+$("undoBtn").addEventListener("click", () => {
+  if (spinning || !pending.length) return;
+  pending.pop();
+  releaseWheel();
+  $("winnerName").textContent = pending.length ? pending[pending.length - 1] : "-";
+  renderPending(); refreshWheel();
+});
+$("confirmBtn").addEventListener("click", () => {
+  const s = cls().settings;
+  if (!pending.length) return;
+  if (pending.length < s.min && !confirm("Only " + pending.length + " presenter(s) picked, fewer than the " + s.min + " minimum. Record them anyway?")) return;
+  const date = $("todayDate").value || todayIso();
+  pending.forEach(n => { const r = cls().roster.find(x => x.name === n); if (r) { r.presentations++; r.dates.push(date); } });
+  cls().sessionLog.push({ date: date, presenters: pending.slice() });
+  pending = []; $("winnerName").textContent = "-";
+  changed();
+});
+
+/* ---------- Manual entry ---------- */
+$("manualBtn").addEventListener("click", () => {
+  const name = $("manualStudent").value, date = $("manualDate").value || todayIso();
+  const r = cls().roster.find(x => x.name === name);
+  if (!r) return;
+  const msg = r.presentations >= cls().settings.target
+    ? name + " has already presented " + r.presentations + " time(s). Record another on " + date + "?"
+    : "Record a presentation for " + name + " on " + date + "?";
+  if (!confirm(msg)) return;
+  r.presentations++; r.dates.push(date);
+  cls().sessionLog.push({ date: date, presenters: [name] });
+  changed();
+});
+
+/* ---------- Rendering ---------- */
+function renderPending() {
+  $("pendingList").innerHTML = pending.length
+    ? pending.map((n, i) => "<li>" + (i + 1) + ". " + esc(n) + "</li>").join("")
+    : '<li style="color:#8a8880;border-style:dashed;">No one selected yet.</li>';
+}
+function renderRoster() {
+  const c = cls(), t = c.settings.target;
+  $("rosterBody").innerHTML = c.roster.length ? c.roster.map((r, i) => {
+    const k = r.presentations >= t ? "done" : r.presentations ? "part" : "zero";
+    return '<tr class="' + (k === "done" ? "ineligible" : "") + '"><td>' + (i + 1) + "</td><td>" + esc(r.name) +
+      '</td><td><span class="pill ' + k + '">' + r.presentations + " / " + t + '</span></td><td class="note">' +
+      (r.dates.length ? esc(r.dates.join(", ")) : "-") + "</td></tr>";
+  }).join("") : '<tr><td colspan="4" class="note">No roster yet.</td></tr>';
+  const n = c.roster.length, zero = c.roster.filter(r => !r.presentations).length;
+  const done = c.roster.filter(r => r.presentations >= t).length;
+  const stat = (l, v) => '<div class="stat"><div class="label">' + l + '</div><div class="value">' + v + "</div></div>";
+  $("summaryStats").innerHTML = stat("Students", n) + stat("Not yet presented", zero) +
+    stat("Partway", n - zero - done) + stat("Done (" + t + "/" + t + ")", done) + stat("Class sessions", new Set(c.sessionLog.map(s => s.date)).size);
+  const prev = $("manualStudent").value;
+  $("manualStudent").innerHTML = c.roster.map(r => '<option value="' + esc(r.name) + '">' + esc(r.name) + " (" + r.presentations + "/" + t + ")</option>").join("");
+  if (c.roster.some(r => r.name === prev)) $("manualStudent").value = prev;
+}
+function renderLog() {
+  const log = cls().sessionLog;
+  $("logBody").innerHTML = log.length ? log.map((s, i) => ({ s, i })).reverse().map(({ s, i }) =>
+    "<tr><td>" + esc(s.date) + "</td><td>" + esc(s.presenters.join(", ")) +
+    '</td><td><button class="btn small secondary" data-idx="' + i + '">Undo</button></td></tr>').join("")
+    : '<tr><td colspan="3" class="note">No sessions recorded yet.</td></tr>';
+}
+$("logBody").addEventListener("click", e => {
+  const b = e.target.closest("button[data-idx]"); if (!b) return;
+  const idx = +b.dataset.idx, s = cls().sessionLog[idx];
+  if (!confirm("Undo " + s.date + " (" + s.presenters.join(", ") + ")? Each student loses that presentation.")) return;
+  s.presenters.forEach(n => {
+    const r = cls().roster.find(x => x.name === n);
+    if (r) { r.presentations = Math.max(0, r.presentations - 1); const k = r.dates.lastIndexOf(s.date); if (k >= 0) r.dates.splice(k, 1); }
+  });
+  cls().sessionLog.splice(idx, 1);
+  changed();
+});
+function refreshAll() {
+  if (holdWheel && !spinning) releaseWheel();
+  renderClassSelect(); renderSettings(); renderPending(); renderRoster(); renderLog(); refreshWheel(); updateSaveBar();
+}
+
+$("todayDate").value = todayIso();
+$("manualDate").value = todayIso();
+refreshAll();
+</script>
+</body>
+</html>
