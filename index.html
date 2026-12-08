@@ -32,33 +32,93 @@ h2{font:900 18px 'Arial Black',Arial,sans-serif;border-bottom:1.5px solid #111;p
 <script>
 {
 const T = [
-  ['17', 'ch17-nav', 'ch17-1-nav', 'NAV at 4:00 PM', 'Price a mutual fund: move stock prices and the day\'s orders and see what changes NAV.'],
-  ['17', 'ch17-fees', 'ch17-2-fees', 'Fee drag', 'Two funds, same return, different fees: watch the gap compound over 30 to 50 years.'],
-  ['17', 'ch17-etf', 'ch17-3-etf', 'ETF arbitrage', 'Push an ETF away from its NAV and watch authorized participants create and redeem shares.'],
-  ['17', 'ch17-hedgefund', 'ch17-4-hedgefund', '2-and-20', 'Who gets paid in a $100 million hedge fund: management fees, performance fees, the high water mark.'],
-  ['17', 'ch17-performance', 'ch17-5-performance', 'Sharpe and alpha', 'Skill or just more risk? Two funds on the security market line and the capital market line.'],
-  ['18', 'ch18-db', 'ch18-1-db', 'Valuing a pension promise', 'The same benefit is worth very different amounts at different discount rates.'],
-  ['18', 'ch18-risk', 'ch18-2-risk', 'DB vs. DC risk', '1,000 simulated careers: a guaranteed pension against a 401(k) that depends on markets.'],
-  ['18', 'ch18-401k', 'ch18-3-401k', '401(k) match and vesting', 'Take the match, start early, and see what you forfeit if you leave before you vest.'],
-  ['18', 'ch18-roth', 'ch18-4-roth', 'Traditional vs. Roth', 'Pay the tax now or later: only the two tax rates decide the winner.'],
+  ["1", "ch1-swipe", "ch1-1-swipe", "Who gets paid when you swipe", "One purchase, five institutions."],
+  ["1", "ch1-raterise", "ch1-2-raterise", "Same issuer, different risk", "Move interest rates and see what happens to the price of a 3-month bill and a 30-year bond."],
+  ["1", "ch1-diversify", "ch1-3-diversify", "Why a bank can diversify and you can't", "A saver who lends directly faces all-or-nothing risk."],
+  ["1", "ch1-maturity", "ch1-4-maturity", "Borrow short, lend long", "A bank funds 30-year mortgages with deposits that can leave any day."],
+  ["2", "ch2-loanable", "ch2-1-loanable", "The market for loanable funds", "Interest rates are a price: where the supply of savings meets the demand for borrowing."],
+  ["2", "ch2-yieldblocks", "ch2-2-yieldblocks", "Build a required yield", "i = real risk-free rate + inflation premium + default + liquidity + special covenants + maturity premium."],
+  ["2", "ch2-forward", "ch2-3-forward", "Expectations, premiums and the yield curve", "Set what the market expects 1-year rates to be in each future year, add a liquidity premium, and see the yield curve and the forward rates it implies."],
+  ["2", "ch2-tvm", "ch2-4-tvm", "Start early or save more?", "The future value of an annuity, FV = PMT × [(1 + r)^t − 1] / r, for two savers."],
+  ["3", "ch3-bondprice", "ch3-1-bondprice", "Bond pricer", "Vb = coupon × [1 − 1/(1 + r/m)^N·m] / (r/m) + face / (1 + r/m)^N·m."],
+  ["3", "ch3-gordon", "ch3-2-gordon", "The dividend discount model", "P0 = Div1 / (r − g), with an optional burst of supernormal growth first."],
+  ["3", "ch3-duration", "ch3-3-duration", "Duration calculator", "D = Σ t × PV(CFt) / Σ PV(CFt)."],
+  ["3", "ch3-convexity", "ch3-4-convexity", "Duration vs. convexity", "ΔP/P ≈ −Dmod × Δy + ½ × C × (Δy)^2."],
+  ["4", "ch4-corridor", "ch4-1-corridor", "How the Fed sets the fed funds rate", "Banks' demand for reserves meets the supply the Fed creates."],
+  ["4", "ch4-taylor", "ch4-2-taylor", "Build your own Taylor rule", "i = r* + inflation + a × (inflation − 2) + b × output gap."],
+  ["4", "ch4-tacct", "ch4-3-tacct", "QE and QT in T-accounts", "Press a transaction and watch every balance sheet change."],
+  ["5", "ch5-auction", "ch5-1-auction", "Run a Treasury bill auction", "Competitive bids are filled from the lowest yield (highest price) up until the offering is sold."],
+  ["5", "ch5-tbill", "ch5-2-tbill", "T-bill price and yield", "Price = Face × [1 − d × days/360]."],
+  ["5", "ch5-repo", "ch5-3-repo", "Inside a repo", "One bank sells Treasuries today and buys them back tomorrow at a slightly higher price."],
+  ["5", "ch5-yields", "ch5-4-yields", "Compare money market yields", "Commercial paper and T-bills are quoted as discount yields; CDs as single-payment yields on a 360-day year."],
+  ["6", "ch6-accrued", "ch6-1-accrued", "Clean price, dirty price", "Dirty price = quoted (clean) price + accrued interest, and accrued interest = (days since last coupon ÷ days in the period) × the coupon."],
+  ["6", "ch6-tips", "ch6-2-tips", "TIPS or nominal Treasuries?", "A TIPS pays the real yield plus whatever inflation turns out to be; a nominal Treasury pays a fixed rate."],
+  ["6", "ch6-muni", "ch6-3-muni", "Muni, Treasury or corporate?", "Munis are exempt from federal tax (and in-state, state tax)."],
+  ["6", "ch6-credit", "ch6-4-credit", "Is the credit spread worth it?", "A corporate bond's spread over Treasuries pays for expected default losses (default probability × loss given default) plus a risk premium."],
+  ["7", "ch7-amort", "ch7-1-amort", "Where each payment goes", "The payment stays fixed; the split between interest and principal shifts every month."],
+  ["7", "ch7-term", "ch7-2-term", "15-year vs. 30-year", "A 15-year loan has a lower rate and a higher payment."],
+  ["7", "ch7-prepay", "ch7-3-prepay", "Pass-throughs and prepayment", "A $100 million pool of 6.5% mortgages pays investors 6.0%; the servicer and guarantor keep 0.5%."],
+  ["7", "ch7-cmo", "ch7-4-cmo", "A sequential-pay CMO", "Split a $100 million mortgage pool into tranches A, B and C."],
+  ["8", "ch8-voting", "ch8-1-voting", "Cumulative vs. straight voting", "Shares needed = (d × S) / (N + 1) + 1 under cumulative voting; just over half the shares under straight voting."],
+  ["8", "ch8-book", "ch8-2-book", "The limit order book", "Market orders take liquidity and walk the book from the best price; limit orders add liquidity and wait."],
+  ["8", "ch8-breakers", "ch8-3-breakers", "Circuit breakers", "Market-wide halts trigger on S&P 500 drops of 7%, 13% and 20% from the prior close; single stocks halt if they leave their Limit Up-Limit Down band."],
+  ["8", "ch8-index", "ch8-4-index", "Price- vs. value-weighted indexes", "The Dow weights stocks by price; the S&P 500 by market value."],
+  ["11", "ch11-texas", "ch11-1-texas", "The Texas ratio", "Troubled assets on top, the capital and reserves that can absorb them on the bottom."],
+  ["11", "ch11-run", "ch11-2-run", "Deposit run and fire sales", "A bank with $100 of assets."],
+  ["11", "ch11-leverage", "ch11-3-leverage", "ROE, ROA and leverage", "Set how profitable the assets are and how thin the equity is."],
+  ["12", "ch12-unrealized", "ch12-1-unrealized", "Unrealized securities losses", "A bank's securities lose value when rates rise: about duration × rate change."],
+  ["12", "ch12-beta", "ch12-2-beta", "Deposit beta and the NIM", "When the Fed raises rates, asset yields and deposit costs both rise, but by different amounts."],
+  ["12", "ch12-dupont", "ch12-3-dupont", "ROE decomposition", "Every line of the income statement as a percent of assets."],
+  ["13", "ch13-basel", "ch13-1-basel", "Basel III capital ratios", "Choose what a $100 bank holds and how much capital it has."],
+  ["13", "ch13-lcr", "ch13-2-lcr", "Liquidity coverage ratio", "LCR = high-quality liquid assets ÷ net cash outflows over a 30-day stress."],
+  ["13", "ch13-coverage", "ch13-3-coverage", "FDIC coverage by ownership category", "The $250,000 limit applies per depositor, per bank, per ownership category."],
+  ["17", "ch17-nav", "ch17-1-nav", "NAV calculator", "NAV = (Total assets − Liabilities) / Shares outstanding."],
+  ["17", "ch17-fees", "ch17-2-fees", "Fee drag simulator", "Two funds earn the same gross return."],
+  ["17", "ch17-etf", "ch17-3-etf", "ETF arbitrage simulator", "Push the ETF's price away from the value of its stocks, then watch authorized participants (APs) arbitrage the gap away."],
+  ["17", "ch17-hedgefund", "ch17-4-hedgefund", "Hedge fund fee calculator", "Set five years of gross returns and the fee terms."],
+  ["17", "ch17-performance", "ch17-5-performance", "Fund performance: Sharpe and alpha", "Sharpe ratio = (Rp − Rf) / σp  ·  Jensen's alpha = Rp − [Rf + β(Rm − Rf)]."],
+  ["18", "ch18-db", "ch18-1-db", "Valuing a pension promise", "Benefit = accrual rate × final salary × years of service."],
+  ["18", "ch18-risk", "ch18-2-risk", "DB vs. DC: who bears the risk?", "One worker, 40 years, two kinds of plan."],
+  ["18", "ch18-401k", "ch18-3-401k", "401(k): the match, starting early and vesting", "Contributions at the end of each year: FV = PMT × [(1 + r)^n − 1] / r."],
+  ["18", "ch18-roth", "ch18-4-roth", "Traditional vs. Roth", "Set aside the same pre-tax dollars each year."],
+  ["20", "ch20-repricing", "ch20-1-repricing", "Refinancing and reinvestment risk", "A bank makes fixed-rate loans and funds them with deposits."],
+  ["20", "ch20-price", "ch20-2-price", "Price risk and maturity", "Bonds bought at par in 2020–21 with a 1.5% coupon."],
+  ["20", "ch20-var", "ch20-3-var", "Value at risk and the tail", "Simulated daily trading P&L, scaled so the one-day 99% VaR is exactly $50M."],
+  ["20", "ch20-fx", "ch20-4-fx", "FX net position", "A U.S."],
+  ["21", "ch21-zscore", "ch21-1-zscore", "Altman's Z-score", "Z = 1.2 X1 + 1.4 X2 + 3.3 X3 + 0.6 X4 + 1.0 X5."],
+  ["21", "ch21-kmv", "ch21-2-kmv", "KMV distance to default", "Equity is a call option on the firm's assets: if assets end the year below the debt, owners walk away."],
+  ["21", "ch21-raroc", "ch21-3-raroc", "RAROC", "RAROC = (expected income − expected loss) ÷ economic capital."],
+  ["22", "ch22-stored", "ch22-1-stored", "Stored vs. purchased liquidity", "Depositors pull out money."],
+  ["22", "ch22-liqindex", "ch22-2-liqindex", "The liquidity index", "I = Σ wᵢ × (fire-sale price ÷ fair price)."],
+  ["22", "ch22-run", "ch22-3-run", "The bank-run game", "Each depositor has $1 at a solvent bank."],
+  ["SVB", "svb-hedge", "svb-1-hedge", "SVB's interest-rate hedge", "Pay-fixed, receive-floating swaps gain value when rates rise, offsetting losses on fixed-rate bonds."],
 ];
-const CH = {'17': 'Ch. 17 Investment companies', '18': 'Ch. 18 Pension funds'};
+const CH = {"1": "Ch. 1 Introduction to financial markets", "2": "Ch. 2 Determinants of interest rates", "3": "Ch. 3 Interest rates and security valuation", "4": "Ch. 4 The Federal Reserve and monetary policy", "5": "Ch. 5 Money markets", "6": "Ch. 6 Bond markets", "7": "Ch. 7 Mortgage markets", "8": "Ch. 8 Stock markets", "11": "Ch. 11 Commercial banks", "12": "Ch. 12 Bank financial statements", "13": "Ch. 13 Bank regulation", "17": "Ch. 17 Investment companies", "18": "Ch. 18 Pension funds", "20": "Ch. 20 Types of risk", "21": "Ch. 21 Credit risk", "22": "Ch. 22 Liquidity risk", "SVB": "Case study: Silicon Valley Bank"};
 const bar = document.getElementById('bar'), view = document.getElementById('view');
-let h = '<a class="home" href="#">FINAN 420 Interactives</a>', last = '';
-for (const t of T) { if (t[0] !== last) { h += `<span class="ch">Ch. ${t[0]}</span>`; last = t[0]; } h += `<a href="#${t[1]}" data-k="${t[1]}">${t[3]}</a>`; }
-bar.innerHTML = h;
+let last = '';
+const chs = [...new Set(T.map(t => t[0]))];
+function drawBar(cur) {
+  let h = '<a class="home" href="#">FINAN 420 Interactives</a>';
+  for (const c of chs) {
+    const first = T.find(t => t[0] === c);
+    h += `<a class="ch${c === cur ? ' on' : ''}" href="#${first[1]}">${c === 'SVB' ? 'SVB' : 'Ch. ' + c}</a>`;
+    if (c === cur) for (const t of T.filter(x => x[0] === c)) h += `<a href="#${t[1]}" data-k="${t[1]}">${t[3]}</a>`;
+  }
+  bar.innerHTML = h;
+}
 function home() {
   let s = '<div class="homev"><h1>FINAN 420 interactive tools</h1><p class="lead">Working models of the ideas in the lecture slides. Pick one, change the inputs and the presets, and watch what happens. Nothing you enter leaves your browser.</p>';
   last = '';
   for (const t of T) {
     if (t[0] !== last) { s += (last ? '</div>' : '') + `<h2>${CH[t[0]]}</h2><div class="list">`; last = t[0]; }
-    s += `<a href="${t[2]}.html"><b>${t[3]}</b><span>${t[4]}</span></a>`;
+    s += `<a href="#${t[1]}"><b>${t[3]}</b><span>${t[4]}</span></a>`;
   }
   s += '</div><p class="note">Boise State University, FINAN 420 Financial Institutions and Markets. Illustrative models for teaching; the numbers in the presets match the worked examples in the slides.</p></div>';
   return s;
 }
 function route() {
   const k = location.hash.slice(1), t = T.find(x => x[1] === k);
+  drawBar(t ? t[0] : null);
   for (const a of bar.querySelectorAll('a[data-k]')) a.classList.toggle('on', a.dataset.k === k);
   if (t) { view.innerHTML = `<iframe title="${t[3]}" src="${t[2]}.html"></iframe>`; document.title = 'FINAN 420 · ' + t[3]; }
   else { view.innerHTML = home(); document.title = 'FINAN 420 Interactives'; }

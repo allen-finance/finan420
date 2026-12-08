@@ -68,7 +68,7 @@ const fmt = {
 
 // sliders: specs = [{id,label,min,max,step,value,fmt}]
 function controls(host, specs, onchange) {
-  const get = {};
+  const get = {}, inputs = {};
   for (const s of specs) {
     if (s.head) { const h = document.createElement('h2'); h.textContent = s.head; h.style.marginTop = '12px'; host.appendChild(h); continue; }
     const d = document.createElement('div'); d.className = 'ctl';
@@ -79,10 +79,10 @@ function controls(host, specs, onchange) {
     const show = () => v.textContent = s.fmt(+inp.value);
     inp.addEventListener('input', () => { show(); onchange(); });
     show();
-    get[s.id] = () => +inp.value;
+    get[s.id] = () => +inp.value; inputs[s.id] = inp;
   }
   get.set = vals => {
-    for (const k in vals) { const i = document.getElementById(k); i.value = vals[k]; i.dispatchEvent(new Event('input')); }
+    for (const k in vals) { const i = inputs[k] || document.getElementById(k); i.value = vals[k]; i.dispatchEvent(new Event('input')); }
   };
   return get;
 }
