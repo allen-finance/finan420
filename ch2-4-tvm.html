@@ -245,7 +245,7 @@ function bars(svg, o) {
     <div class="explain" id="ex"></div>
   </div>
 </div>
-<div class="foot">Deposits are made at the end of each year of saving; balances keep earning the same annual return until age 65. The slide example ($6,000 a year for 20 years at 7%) grows to $245,970.</div>
+<div class="foot">Deposits are made at the end of each year of saving; balances keep earning the same annual return until age 65. The slide example ($6,000 a year for 20 years at 7%) grows to $245,973 (the slide rounds the annuity factor to 40.995 and shows $245,970).</div>
 <script>
 const g = controls($('#c'), [
   {id: 'pmt', label: 'Saved per year', min: 1000, max: 23000, step: 500, value: 6000, fmt: v => fmt.usd(v)},

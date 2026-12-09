@@ -246,7 +246,7 @@ function bars(svg, o) {
     <div class="explain" id="ex"></div>
   </div>
 </div>
-<div class="foot">Deposit beta = change in the cost of interest-bearing deposits ÷ change in the fed funds rate over a hiking cycle. Betas of about 0.37 (2015–19) and 0.58 (2022–24) are from slide 15 (FRED FEDFUNDS; FDIC). Fed funds target increases: 2.25 pp (Dec. 2015 to Dec. 2018, to 2.25–2.50%) and 5.25 pp (Mar. 2022 to Jul. 2023, to 5.25–5.50%). Asset beta, the share of earning assets funded by interest-bearing liabilities and the 3.0% starting NIM are illustrative. ΔNIM = Δfed funds × (asset beta − share interest-bearing × deposit beta). Ignores mix shifts and credit effects.</div>
+<div class="foot">Deposit beta = change in the cost of interest-bearing deposits ÷ change in the fed funds rate over a hiking cycle. Betas of about 0.37 (2015–19) and 0.58 (2022–24) are from slide 16 (FRED FEDFUNDS; FDIC). Fed funds target increases: 2.25 pp (Dec. 2015 to Dec. 2018, to 2.25–2.50%) and 5.25 pp (Mar. 2022 to Jul. 2023, to 5.25–5.50%). Asset beta, the share of earning assets funded by interest-bearing liabilities and the 3.0% starting NIM are illustrative. ΔNIM = Δfed funds × (asset beta − share interest-bearing × deposit beta). Ignores mix shifts and credit effects.</div>
 <script>
 const g = controls($('#c'), [
   {id: 'dff', label: 'Rise in the fed funds rate', min: 0, max: 6, step: 0.25, value: 5.25, fmt: v => '+' + v.toFixed(2) + ' pp'},
